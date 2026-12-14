@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Generatore Caption + Hashtag — Digital Creator Lab</title>
+<style>
+  :root{
+    --bg:#0a0a0c; --bg2:#111116; --card:#16161d; --card2:#1c1c25;
+    --line:#2e2a1e; --line2:#3a3524;
+    --gold:#d9a92c; --gold2:#f2c94c; --gold-soft:#f7df9a;
+    --text:#f5f1e6; --muted:#b9b3a4; --muted2:#8f897b;
+    --field:#ffffff; --field-text:#111111;
+    --ok:#57d38c; --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:
+      radial-gradient(900px 420px at 85% -120px, rgba(217,169,44,.20), transparent 60%),
+      radial-gradient(700px 380px at -10% 30%, rgba(217,169,44,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+  /* ---------- header ---------- */
+  header{padding:10px 2px 18px}
+  .brandrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .mark{
+    width:44px;height:44px;flex:0 0 44px;border-radius:50%;
+    border:2px solid var(--gold);display:grid;place-items:center;
+    font-weight:800;font-size:15px;letter-spacing:.5px;color:var(--gold2);
+    background:#141207;
+  }
+  .brand{font-weight:800;letter-spacing:.14em;font-size:13px;text-transform:uppercase}
+  .brand small{display:block;letter-spacing:.22em;font-size:10px;color:var(--gold);font-weight:700;margin-top:2px}
+  .lang{margin-left:auto;display:flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
+  .lang button{
+    min-height:40px;min-width:52px;padding:8px 14px;border:0;cursor:pointer;
+    background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:14px;
+  }
+  .lang button[aria-pressed="true"]{background:var(--gold);color:#171204}
+  h1{font-size:clamp(28px,6vw,44px);line-height:1.12;margin:18px 0 8px;font-weight:850;letter-spacing:-.01em}
+  h1 .gold{color:var(--gold2)}
+  .sub{color:var(--muted);font-size:16px;margin:0;max-width:640px}
+  /* ---------- layout ---------- */
+  .grid{display:grid;gap:18px;margin-top:22px}
+  @media(min-width:900px){.grid{grid-template-columns:400px 1fr;align-items:start}}
+  .panel{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  }
+  .panel h2{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);margin:0 0 16px}
+  label{display:block;font-weight:700;font-size:14px;margin:16px 0 7px}
+  label:first-of-type{margin-top:0}
+  .hint{font-weight:400;color:var(--muted2);font-size:13px}
+  input[type="text"],select,textarea{
+    width:100%;min-height:50px;padding:12px 14px;border-radius:12px;
+    background:var(--field);color:var(--field-text);
+    border:2px solid transparent;font:inherit;font-size:16px;outline:none;
+  }
+  select{appearance:auto;cursor:pointer}
+  select option{background:#ffffff;color:#111111;font-size:16px}
+  input[type="text"]:focus,select:focus,textarea:focus{border-color:var(--gold)}
+  input::placeholder{color:#6b6b6b}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:420px){.row2{grid-template-columns:1fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{
+    min-height:38px;padding:8px 13px;border-radius:999px;cursor:pointer;
+    background:transparent;border:1px solid var(--line2);color:var(--gold-soft);
+    font:inherit;font-size:13.5px;font-weight:600;
+  }
+  .chip:hover,.chip:focus-visible{border-color:var(--gold);color:var(--gold2)}
+  .generate{
+    width:100%;min-height:56px;margin-top:22px;border:0;border-radius:14px;cursor:pointer;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1302;
+    font:inherit;font-size:17px;font-weight:850;letter-spacing:.01em;
+    box-shadow:0 8px 24px rgba(217,169,44,.25);
+  }
+  .generate:active{transform:translateY(1px)}
+  .saved-note{color:var(--muted2);font-size:12.5px;text-align:center;margin:12px 0 0}
+  .clear{
+    display:block;margin:6px auto 0;min-height:36px;padding:6px 12px;background:none;border:0;
+    color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;
+  }
+  /* ---------- output ---------- */
+  .empty{
+    border:1.5px dashed var(--line2);border-radius:var(--radius);padding:38px 24px;text-align:center;color:var(--muted);
+  }
+  .empty .big{font-size:34px;color:var(--gold);line-height:1;margin-bottom:12px}
+  .empty p{margin:0 auto;max-width:380px}
+  .out-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .out-head h2{margin:0}
+  .variant{color:var(--muted2);font-size:13px}
+  .out-head .spacer{flex:1}
+  .btn{
+    min-height:44px;padding:10px 16px;border-radius:12px;cursor:pointer;
+    font:inherit;font-size:14.5px;font-weight:750;border:1px solid var(--line2);
+    background:#100f0a;color:var(--gold-soft);
+  }
+  .btn:hover,.btn:focus-visible{border-color:var(--gold)}
+  .btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1302;border-color:transparent}
+  .block{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+  .block-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .block-head h3{margin:0;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .count{color:var(--muted2);font-size:12px}
+  .block-head .spacer{flex:1}
+  .copy{
+    min-height:38px;padding:7px 14px;border-radius:999px;cursor:pointer;
+    background:transparent;border:1px solid var(--line2);color:var(--text);
+    font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;
+  }
+  .copy:hover,.copy:focus-visible{border-color:var(--gold);color:var(--gold2)}
+  .copy.done{border-color:var(--ok);color:var(--ok)}
+  .block p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:16px}
+  .block p.title-out{font-size:19px;font-weight:800;line-height:1.35}
+  .block p.tags-out{color:var(--muted);font-size:14.5px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .actions .btn{min-height:52px;font-size:15.5px}
+  .actions .wide{grid-column:1/-1}
+  footer{margin-top:30px;text-align:center;color:var(--muted2);font-size:13px}
+  footer b{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.25s ease;
+    background:var(--gold2);color:#1a1302;font-weight:800;font-size:14.5px;
+    padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:50;
+    max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  [hidden]{display:none !important}
+  @media(prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brandrow">
+      <div class="mark" aria-hidden="true">DCL</div>
+      <div class="brand">Digital Creator Lab<small>Discover · Create · Sell</small></div>
+      <div class="lang" role="group" aria-label="Lingua / Language">
+        <button type="button" id="langIt" aria-pressed="true">IT</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <h1 id="h1"></h1>
+    <p class="sub" id="sub"></p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="formTitle">
+      <h2 id="formTitle"></h2>
+
+      <label for="topic" id="lblTopic"></label>
+      <input type="text" id="topic" maxlength="90" autocomplete="off">
+      <div class="chips" id="chips"></div>
+
+      <label for="category" id="lblCategory"></label>
+      <select id="category"></select>
+
+      <div class="row2">
+        <div>
+          <label for="platform" id="lblPlatform"></label>
+          <select id="platform"></select>
+        </div>
+        <div>
+          <label for="tone" id="lblTone"></label>
+          <select id="tone"></select>
+        </div>
+      </div>
+
+      <label for="goal" id="lblGoal"></label>
+      <select id="goal"></select>
+
+      <label for="keywords"><span id="lblKeywords"></span> <span class="hint" id="hintKeywords"></span></label>
+      <input type="text" id="keywords" maxlength="120" autocomplete="off">
+
+      <label for="link"><span id="lblLink"></span> <span class="hint" id="hintOptional"></span></label>
+      <input type="text" id="link" maxlength="200" autocomplete="off" inputmode="url">
+
+      <button type="button" class="generate" id="generate"></button>
+      <p class="saved-note" id="savedNote"></p>
+      <button type="button" class="clear" id="clearSaved"></button>
+    </section>
+
+    <section aria-labelledby="outTitle">
+      <div class="empty" id="empty">
+        <div class="big" aria-hidden="true">✎</div>
+        <p id="emptyText"></p>
+      </div>
+
+      <div class="panel" id="result" hidden>
+        <div class="out-head">
+          <h2 id="outTitle"></h2>
+          <span class="variant" id="variantLabel"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="regen"></button>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h3 id="lblOutTitle"></h3><span class="count" id="countTitle"></span>
+            <span class="spacer"></span>
+            <button type="button" class="copy" data-copy="title"></button>
+          </div>
+          <p class="title-out" id="outTitleText"></p>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h3 id="lblOutDesc"></h3><span class="count" id="countDesc"></span>
+            <span class="spacer"></span>
+            <button type="button" class="copy" data-copy="description"></button>
+          </div>
+          <p id="outDescText"></p>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h3 id="lblOutHashtags"></h3>
+            <span class="spacer"></span>
+            <button type="button" class="copy" data-copy="hashtags"></button>
+          </div>
+          <p id="outHashtagsText"></p>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h3 id="lblOutTags"></h3>
+            <span class="spacer"></span>
+            <button type="button" class="copy" data-copy="tags"></button>
+          </div>
+          <p class="tags-out" id="outTagsText"></p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary wide" id="copyAll"></button>
+          <button type="button" class="btn" id="share"></button>
+          <button type="button" class="btn" id="download"></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer><b>Digital Creator Lab</b><br><span id="footNote"></span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Generatore Caption + Hashtag — Digital Creator Lab
+   Single autonomous file. No external dependencies. Works offline.
+   ============================================================ */
+var STORE_KEY = "dcl-caption-hashtag-v1";
+
+/* ---------------- UI text ---------------- */
+var UI = {
+  it: {
+    h1: 'Caption e hashtag <span class="gold">pronti da copiare</span>',
+    sub: "Scegli tema, piattaforma e tono: ottieni titolo, descrizione, 3 hashtag e tag separati da virgola, pronti da incollare su Facebook e ovunque.",
+    formTitle: "1 · Imposta il contenuto",
+    topic: "Tema del contenuto",
+    topicPh: "Es. miniatura presepe fatta a mano",
+    category: "Categoria",
+    platform: "Piattaforma",
+    tone: "Tono",
+    goal: "Obiettivo (call to action)",
+    keywords: "Parole chiave extra",
+    keywordsHint: "(separate da virgola)",
+    keywordsPh: "Es. fatto a mano, regalo, Natale",
+    link: "Link da inserire",
+    optional: "(facoltativo)",
+    linkPh: "Es. il tuo link o [LINK]",
+    generate: "✨ Genera caption",
+    savedNote: "Preferenze e ultima generazione salvate su questo dispositivo.",
+    clearSaved: "Cancella dati salvati",
+    cleared: "Dati salvati cancellati",
+    empty: "Compila il tema a sinistra e premi “Genera caption”: qui compariranno titolo, descrizione, hashtag e tag pronti da copiare.",
+    outTitle: "2 · Pronto da pubblicare",
+    variant: "Variante",
+    regen: "↻ Altra variante",
+    oTitle: "Titolo", oDesc: "Descrizione", oHashtags: "Hashtag (3)", oTags: "Tag",
+    copy: "Copia", copied: "Copiato ✓",
+    copyAll: "📋 Copia tutto",
+    share: "Condividi", download: "Scarica .txt",
+    copiedAll: "Tutto copiato ✓",
+    copyFail: "Copia non riuscita: seleziona il testo manualmente",
+    chars: "caratteri",
+    foot: "Discover. Create. Sell. — Strumento gratuito per creator.",
+    restored: "Ultima generazione ripristinata"
+  },
+  en: {
+    h1: 'Captions and hashtags <span class="gold">ready to copy</span>',
+    sub: "Pick a topic, platform and tone: get a title, description, 3 hashtags and comma-separated tags, ready to paste on Facebook and everywhere else.",
+    formTitle: "1 · Set up your content",
+    topic: "Content topic",
+    topicPh: "E.g. handmade miniature nativity scene",
+    category: "Category",
+    platform: "Platform",
+    tone: "Tone",
+    goal: "Goal (call to action)",
+    keywords: "Extra keywords",
+    keywordsHint: "(comma separated)",
+    keywordsPh: "E.g. handmade, gift, Christmas",
+    link: "Link to include",
+    optional: "(optional)",
+    linkPh: "E.g. your link or [LINK]",
+    generate: "✨ Generate caption",
+    savedNote: "Preferences and last generation are saved on this device.",
+    clearSaved: "Clear saved data",
+    cleared: "Saved data cleared",
+    empty: "Fill in the topic and press “Generate caption”: your title, description, hashtags and tags will appear here, ready to copy.",
+    outTitle: "2 · Ready to publish",
+    variant: "Variant",
+    regen: "↻ Another variant",
+    oTitle: "Title", oDesc: "Description", oHashtags: "Hashtags (3)", oTags: "Tags",
+    copy: "Copy", copied: "Copied ✓",
+    copyAll: "📋 Copy everything",
+    share: "Share", download: "Download .txt",
+    copiedAll: "Everything copied ✓",
+    copyFail: "Copy failed: select the text manually",
+    chars: "characters",
+    foot: "Discover. Create. Sell. — Free tool for creators.",
+    restored: "Last generation restored"
+  }
+};
+
+/* ---------------- Data ---------------- */
+var CATEGORIES = [
+  { id:"digital", it:"Prodotti digitali e web app", en:"Digital products & web apps",
+    defTopic:{it:"un prodotto digitale pronto da vendere", en:"a digital product ready to sell"},
+    value:{it:"Un'idea diventa un file pronto da pubblicare e vendere: semplice da usare, anche da telefono.",
+           en:"An idea becomes a file ready to publish and sell: simple to use, even from your phone."},
+    hashtag:"#prodottidigitali", hashtagEn:"#digitalproducts",
+    tags:{it:["prodotti digitali","file digitali","web app","creator economy","vendere online","digital creator lab"],
+          en:["digital products","digital files","web app","creator economy","sell online","digital creator lab"]} },
+  { id:"video", it:"Video e Reel", en:"Videos & Reels",
+    defTopic:{it:"un nuovo video verticale", en:"a new vertical video"},
+    value:{it:"Trentacinque secondi, un'idea forte e un finale che resta in testa: guardalo fino in fondo.",
+           en:"Thirty-five seconds, one strong idea and an ending that sticks: watch it to the end."},
+    hashtag:"#reelitalia", hashtagEn:"#reels",
+    tags:{it:["facebook reel","video verticale","shorts","contenuti video","creator","digital creator lab"],
+          en:["facebook reel","vertical video","shorts","video content","creator","digital creator lab"]} },
+  { id:"miniature", it:"Miniature, DIY e fai da te", en:"Miniatures, DIY & handmade",
+    defTopic:{it:"una miniatura fatta a mano", en:"a handmade miniature"},
+    value:{it:"Piccolo fuori, enorme dentro: ogni dettaglio è fatto a mano, uno alla volta, con pazienza.",
+           en:"Small on the outside, huge on the inside: every detail is handmade, one at a time, with patience."},
+    hashtag:"#fattoamano", hashtagEn:"#handmade",
+    tags:{it:["fatto a mano","miniature","diy","artigianato","creativita","digital creator lab"],
+          en:["handmade","miniatures","diy","crafts","creativity","digital creator lab"]} },
+  { id:"mixology", it:"Mixology e bar", en:"Mixology & bar",
+    defTopic:{it:"un cocktail da provare", en:"a cocktail to try"},
+    value:{it:"Equilibrio, tecnica e un tocco di scena: il banco bar è il nostro palcoscenico.",
+           en:"Balance, technique and a touch of show: the bar counter is our stage."},
+    hashtag:"#mixology", hashtagEn:"#mixology",
+    tags:{it:["mixology","cocktail","bartender","bar","drink","digital creator lab"],
+          en:["mixology","cocktail","bartender","bar","drinks","digital creator lab"]} },
+  { id:"motivation", it:"Motivazione e fede", en:"Motivation & faith",
+    defTopic:{it:"una parola per chi sta ricominciando", en:"a word for anyone starting over"},
+    value:{it:"Non serve essere perfetti per ricominciare: serve un primo passo, oggi.",
+           en:"You don't need to be perfect to start over: you just need a first step, today."},
+    hashtag:"#motivazione", hashtagEn:"#motivation",
+    tags:{it:["motivazione","fede","ricominciare","speranza","crescita personale","digital creator lab"],
+          en:["motivation","faith","starting over","hope","personal growth","digital creator lab"]} },
+  { id:"business", it:"Business e creator", en:"Business & creators",
+    defTopic:{it:"una dritta per creator", en:"a tip for creators"},
+    value:{it:"Costanza, originalità e contenuti veri: così una pagina cresce senza copiare nessuno.",
+           en:"Consistency, originality and real content: that's how a page grows without copying anyone."},
+    hashtag:"#creator", hashtagEn:"#creator",
+    tags:{it:["creator","social media","crescita pagina","contenuti originali","facebook","digital creator lab"],
+          en:["creator","social media","page growth","original content","facebook","digital creator lab"]} },
+  { id:"food", it:"Cibo e cucina", en:"Food & cooking",
+    defTopic:{it:"una ricetta semplice e gustosa", en:"a simple, tasty recipe"},
+    value:{it:"Ingredienti semplici, risultato che conquista: salvala per la prossima volta.",
+           en:"Simple ingredients, a result that wins everyone over: save it for next time."},
+    hashtag:"#cucina", hashtagEn:"#cooking",
+    tags:{it:["cucina","ricette","cibo","fatto in casa","food","digital creator lab"],
+          en:["cooking","recipes","food","homemade","foodie","digital creator lab"]} },
+  { id:"travel", it:"Viaggi e luoghi", en:"Travel & places",
+    defTopic:{it:"un luogo da scoprire", en:"a place to discover"},
+    value:{it:"Ci sono posti che si guardano e posti che si vivono: questo è da vivere.",
+           en:"Some places you look at, some places you live: this one is to be lived."},
+    hashtag:"#viaggi", hashtagEn:"#travel",
+    tags:{it:["viaggi","italia","posti da vedere","turismo","weekend","digital creator lab"],
+          en:["travel","places to see","tourism","weekend","wanderlust","digital creator lab"]} },
+  { id:"lifestyle", it:"Lifestyle e quotidiano", en:"Lifestyle & everyday life",
+    defTopic:{it:"un momento di vita vera", en:"a real-life moment"},
+    value:{it:"Le cose belle non fanno rumore: arrivano piano e restano.",
+           en:"Beautiful things don't make noise: they arrive quietly and stay."},
+    hashtag:"#vitavera", hashtagEn:"#reallife",
+    tags:{it:["lifestyle","vita vera","quotidiano","emozioni","storie","digital creator lab"],
+          en:["lifestyle","real life","everyday","emotions","stories","digital creator lab"]} }
+];
+
+var PLATFORMS = [
+  { id:"fb-reel",  it:"Facebook Reel", en:"Facebook Reel",  tags:{it:["facebook reel","reel"], en:["facebook reel","reels"]} },
+  { id:"fb-post",  it:"Facebook Post", en:"Facebook Post",  tags:{it:["facebook","post"], en:["facebook","post"]} },
+  { id:"tiktok",   it:"TikTok",        en:"TikTok",         tags:{it:["tiktok italia","tiktok"], en:["tiktok"]} },
+  { id:"shorts",   it:"YouTube Shorts",en:"YouTube Shorts", tags:{it:["youtube shorts","shorts"], en:["youtube shorts","shorts"]} },
+  { id:"ig-reel",  it:"Instagram Reel",en:"Instagram Reel", tags:{it:["instagram reel","reels"], en:["instagram reel","reels"]} },
+  { id:"linkedin", it:"LinkedIn",      en:"LinkedIn",       tags:{it:["linkedin","professionisti"], en:["linkedin","professionals"]} }
+];
+
+var TONES = [
+  { id:"engaging", it:"Coinvolgente", en:"Engaging" },
+  { id:"motivational", it:"Motivazionale", en:"Motivational" },
+  { id:"professional", it:"Professionale", en:"Professional" },
+  { id:"emotional", it:"Emozionante", en:"Emotional" },
+  { id:"fun", it:"Divertente", en:"Fun" },
+  { id:"sales", it:"Vendita delicata", en:"Soft selling" }
+];
+
+var GOALS = [
+  { id:"follow", it:"Far seguire la pagina", en:"Get page follows" },
+  { id:"comment", it:"Far commentare", en:"Get comments" },
+  { id:"share", it:"Far condividere", en:"Get shares" },
+  { id:"save", it:"Far salvare il contenuto", en:"Get saves" },
+  { id:"link", it:"Portare al link", en:"Drive clicks to the link" },
+  { id:"buy", it:"Vendere un prodotto", en:"Sell a product" }
+];
+
+var CHIPS = [
+  { it:"Miniatura presepe", en:"Miniature nativity", topic:{it:"una miniatura presepe fatta a mano", en:"a handmade miniature nativity scene"}, cat:"miniature" },
+  { it:"Web app da vendere", en:"Web app to sell", topic:{it:"una web app semplice pronta da vendere", en:"a simple web app ready to sell"}, cat:"digital" },
+  { it:"Nuovo Reel", en:"New Reel", topic:{it:"un nuovo reel verticale di 35 secondi", en:"a new 35-second vertical reel"}, cat:"video" },
+  { it:"Cocktail speciale", en:"Signature cocktail", topic:{it:"un cocktail speciale da banco bar", en:"a signature bar cocktail"}, cat:"mixology" },
+  { it:"Frase motivazionale", en:"Motivational quote", topic:{it:"una frase per chi sta ricominciando", en:"a quote for anyone starting over"}, cat:"motivation" }
+];
+
+/* Title patterns per tone. {T} = topic with capital first letter, {t} = topic as typed. */
+var TITLES = {
+  engaging: {
+    it:["{T} ✨ Devi vederlo fino alla fine","Aspetta… {t}? 👀","{T}: dimmi la tua nei commenti","Non scorrere: {t} 🔥","{T} — lo rifaresti anche tu?"],
+    en:["{T} ✨ Watch it to the end","Wait… {t}? 👀","{T}: tell me yours in the comments","Don't scroll past: {t} 🔥","{T} — would you try it too?"]
+  },
+  motivational: {
+    it:["{T} 💪 Un passo alla volta","{T}: il tuo momento è adesso","Non mollare: {t} ✨","{T} — credici, poi fallo","{T} 🔥 La costanza vince"],
+    en:["{T} 💪 One step at a time","{T}: your moment is now","Don't give up: {t} ✨","{T} — believe it, then do it","{T} 🔥 Consistency wins"]
+  },
+  professional: {
+    it:["{T}: guida pratica","{T} — cosa sapere","{T}, spiegato semplice","{T}: metodo e risultati","{T} | Digital Creator Lab"],
+    en:["{T}: a practical guide","{T} — what to know","{T}, explained simply","{T}: method and results","{T} | Digital Creator Lab"]
+  },
+  emotional: {
+    it:["{T} ❤️ Per chi ne aveva bisogno","{T}… e il cuore si ferma un attimo","{T} ✨ Piccole cose, grandi emozioni","{T}: ascolta fino alla fine","{T} 🌙 Da guardare in silenzio"],
+    en:["{T} ❤️ For whoever needed this","{T}… and your heart pauses a moment","{T} ✨ Small things, big feelings","{T}: listen to the end","{T} 🌙 Watch it in silence"]
+  },
+  fun: {
+    it:["{T} 😄 Non era previsto, ma eccolo","{T}: livello sbloccato 🎮","Aspettati di tutto: {t} 😂","{T} — chi si riconosce?","{T} 🎉 E adesso?"],
+    en:["{T} 😄 Not planned, but here it is","{T}: level unlocked 🎮","Expect anything: {t} 😂","{T} — who can relate?","{T} 🎉 And now what?"]
+  },
+  sales: {
+    it:["{T} 🛒 Pronto per te","{T}: scoprilo adesso ✨","{T} — semplice, utile, tuo","{T} 💻 Inizia oggi","{T}: il momento giusto è ora"],
+    en:["{T} 🛒 Ready for you","{T}: discover it now ✨","{T} — simple, useful, yours","{T} 💻 Start today","{T}: the right moment is now"]
+  }
+};
+
+var HOOKS = {
+  engaging: {
+    it:["Fermati un attimo: {t} merita la tua attenzione.","Questo è uno di quei contenuti che si guardano due volte: {t}.","Scommettiamo che arrivi fino in fondo? {T}."],
+    en:["Stop for a second: {t} deserves your attention.","This is one of those posts you watch twice: {t}.","Bet you'll make it to the end? {T}."]
+  },
+  motivational: {
+    it:["Se oggi ti senti fermo, ascoltami: {t} può essere il tuo nuovo inizio.","Nessuno parte già pronto. Si parte, e basta: {t}.","Il talento aiuta, ma è la costanza che ti porta lontano: {t}."],
+    en:["If you feel stuck today, listen: {t} can be your new beginning.","Nobody starts ready. You just start: {t}.","Talent helps, but consistency takes you far: {t}."]
+  },
+  professional: {
+    it:["Oggi parliamo di {t}: cosa funziona davvero, senza giri di parole.","Un contenuto pratico su {t}, pensato per chi crea ogni giorno.","Metodo chiaro, zero fuffa: {t}."],
+    en:["Today we talk about {t}: what really works, no fluff.","A practical post about {t}, made for people who create every day.","Clear method, zero fluff: {t}."]
+  },
+  emotional: {
+    it:["Ci sono momenti che non si spiegano, si sentono: {t}.","Questo è per te, che stai facendo del tuo meglio in silenzio: {t}.","A volte basta poco per ricordarsi perché si è iniziato: {t}."],
+    en:["Some moments can't be explained, only felt: {t}.","This is for you, doing your best in silence: {t}.","Sometimes it takes very little to remember why you started: {t}."]
+  },
+  fun: {
+    it:["Ok, dovevamo essere seri… ma poi è arrivato {t} 😄","Attenzione: {t} crea dipendenza (quella bella).","Nessuno era pronto per {t}. Nemmeno noi."],
+    en:["Okay, we were supposed to be serious… then {t} happened 😄","Warning: {t} is addictive (the good kind).","Nobody was ready for {t}. Not even us."]
+  },
+  sales: {
+    it:["Hai un'idea in testa da tempo? {T} è il modo più semplice per partire.","Niente complicazioni: {t}, pronto da usare da subito.","Fatto per chi vuole risultati senza perdere ore: {t}."],
+    en:["Had an idea in your head for a while? {T} is the simplest way to start.","No complications: {t}, ready to use right away.","Made for people who want results without wasting hours: {t}."]
+  }
+};
+
+var CTAS = {
+  follow: { it:"Seguici per nuovi contenuti ogni giorno: qui si crea, non si copia. ✨",
+            en:"Follow us for new content every day: here we create, we don't copy. ✨" },
+  comment:{ it:"E tu, cosa ne pensi? Scrivilo nei commenti, leggo tutto. 💬",
+            en:"What do you think? Tell me in the comments, I read everything. 💬" },
+  share:  { it:"Condividilo con chi ne ha bisogno oggi: un gesto piccolo, un effetto grande. 🔁",
+            en:"Share it with someone who needs it today: a small gesture, a big effect. 🔁" },
+  save:   { it:"Salvalo per ritrovarlo quando ti serve: lo ringrazierai più tardi. 🔖",
+            en:"Save it so you can find it when you need it: you'll thank yourself later. 🔖" },
+  link:   { it:"Trovi tutto dal link qui sotto 👉 {link}",
+            en:"Find everything at the link below 👉 {link}" },
+  buy:    { it:"È disponibile ora: scoprilo dal link 👉 {link}",
+            en:"It's available now: discover it at the link 👉 {link}" }
+};
+
+/* ---------------- State ---------------- */
+var state = { lang:"it", variant:0, result:null };
+var $ = function(id){ return document.getElementById(id); };
+
+function byId(list, id){ for (var i=0;i<list.length;i++) if (list[i].id===id) return list[i]; return list[0]; }
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+function fill(pattern, topic){
+  return pattern.split("{T}").join(cap(topic)).split("{t}").join(topic);
+}
+function slugify(s){
+  var map={"à":"a","á":"a","è":"e","é":"e","ì":"i","í":"i","ò":"o","ó":"o","ù":"u","ú":"u","ç":"c","ñ":"n"};
+  return s.toLowerCase().split("").map(function(c){ return map[c]||c; }).join("")
+          .replace(/[^a-z0-9\s]/g," ").trim().split(/\s+/).filter(Boolean).join("");
+}
+function dedupe(arr){
+  var seen={}, out=[];
+  arr.forEach(function(x){ var k=x.toLowerCase(); if(x && !seen[k]){ seen[k]=1; out.push(x); } });
+  return out;
+}
+
+/* ---------------- Generation ---------------- */
+function generate(variant){
+  var lang = state.lang;
+  var cat = byId(CATEGORIES, $("category").value);
+  var platform = byId(PLATFORMS, $("platform").value);
+  var tone = $("tone").value;
+  var goal = $("goal").value;
+  var topic = $("topic").value.trim().replace(/\s+/g," ");
+  if (!topic) topic = cat.defTopic[lang];
+  topic = topic.replace(/[.!?]+$/,"");
+  var keywords = $("keywords").value.split(",").map(function(k){return k.trim();}).filter(Boolean);
+  var link = $("link").value.trim() || "[LINK]";
+
+  var titles = TITLES[tone][lang], hooks = HOOKS[tone][lang];
+  var title = fill(titles[variant % titles.length], topic);
+  var hook  = fill(hooks[Math.floor(variant / titles.length) % hooks.length] || hooks[variant % hooks.length], topic);
+  var cta = CTAS[goal][lang].split("{link}").join(link);
+
+  var descLines = [hook, cat.value[lang]];
+  if (keywords.length) {
+    descLines.push((lang==="it" ? "In questo contenuto: " : "In this post: ") + keywords.join(", ") + ".");
+  }
+  descLines.push(cta);
+  descLines.push("Digital Creator Lab — Discover. Create. Sell.");
+  var description = descLines.join("\n\n");
+
+  /* Exactly 3 hashtags: topic (key words only), category, brand */
+  var stop = {"un":1,"una":1,"uno":1,"il":1,"lo":1,"la":1,"le":1,"gli":1,"di":1,"da":1,"a":1,"e":1,"per":1,"con":1,"che":1,"del":1,"della":1,
+              "the":1,"an":1,"and":1,"of":1,"to":1,"for":1,"with":1,"your":1,"you":1};
+  var topicWords = topic.toLowerCase().split(/\s+/).map(slugify)
+    .filter(function(w){ return w.length > 2 && !stop[w]; }).slice(0,3);
+  var topicTag = "#" + (topicWords.join("").slice(0,28) || slugify(topic).slice(0,28) || "creator");
+  var catTag = lang==="it" ? cat.hashtag : cat.hashtagEn;
+  var hashtags = dedupe([topicTag, catTag, "#DigitalCreatorLab"]);
+  var fallbacks = ["#creator","#contenutioriginali","#originalcontent","#socialmedia"];
+  var fi = 0;
+  while (hashtags.length < 3) { hashtags.push(fallbacks[fi++]); hashtags = dedupe(hashtags); }
+  hashtags = hashtags.slice(0,3);
+
+  /* Tags: keywords first, then topic, category and platform tags */
+  var tags = dedupe(keywords.map(function(k){return k.toLowerCase();})
+    .concat([topic.toLowerCase()])
+    .concat(cat.tags[lang])
+    .concat(platform.tags[lang])
+    .concat([tone==="motivational" ? (lang==="it"?"frasi motivazionali":"motivational quotes") : (lang==="it"?"contenuti originali":"original content")])
+  ).slice(0,12);
+
+  return {
+    title: title,
+    description: description,
+    hashtags: hashtags.join(" "),
+    tags: tags.join(", "),
+    variant: variant
+  };
+}
+
+function fullText(r){
+  return r.title + "\n\n" + r.description + "\n\n" + r.hashtags + "\n\n" + r.tags;
+}
+
+function renderResult(){
+  var r = state.result, t = UI[state.lang];
+  if (!r) { $("result").hidden = true; $("empty").hidden = false; return; }
+  $("empty").hidden = true; $("result").hidden = false;
+  $("outTitleText").textContent = r.title;
+  $("outDescText").textContent = r.description;
+  $("outHashtagsText").textContent = r.hashtags;
+  $("outTagsText").textContent = r.tags;
+  $("variantLabel").textContent = "· " + t.variant + " " + (r.variant + 1);
+  $("countTitle").textContent = r.title.length + " " + t.chars;
+  $("countDesc").textContent = r.description.length + " " + t.chars;
+}
+
+/* ---------------- Persistence (this device only) ---------------- */
+function save(){
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      lang: state.lang,
+      topic: $("topic").value, category: $("category").value,
+      platform: $("platform").value, tone: $("tone").value,
+      goal: $("goal").value, keywords: $("keywords").value, link: $("link").value,
+      variant: state.variant, result: state.result
+    }));
+  } catch(e){ /* storage unavailable: the app keeps working in-session */ }
+}
+function restore(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    if (d.lang==="it" || d.lang==="en") state.lang = d.lang;
+    return d;
+  } catch(e){ return false; }
+}
+
+/* ---------------- UI building ---------------- */
+function fillSelect(el, items, lang){
+  var current = el.value;
+  el.innerHTML = "";
+  items.forEach(function(item){
+    var o = document.createElement("option");
+    o.value = item.id; o.textContent = item[lang];
+    el.appendChild(o);
+  });
+  if (current && byId(items, current).id === current) el.value = current;
+}
+
+function applyLang(){
+  var lang = state.lang, t = UI[lang];
+  document.documentElement.lang = lang;
+  $("langIt").setAttribute("aria-pressed", lang==="it" ? "true" : "false");
+  $("langEn").setAttribute("aria-pressed", lang==="en" ? "true" : "false");
+  $("h1").innerHTML = t.h1;
+  $("sub").textContent = t.sub;
+  $("formTitle").textContent = t.formTitle;
+  $("lblTopic").textContent = t.topic;
+  $("topic").placeholder = t.topicPh;
+  $("lblCategory").textContent = t.category;
+  $("lblPlatform").textContent = t.platform;
+  $("lblTone").textContent = t.tone;
+  $("lblGoal").textContent = t.goal;
+  $("lblKeywords").textContent = t.keywords;
+  $("hintKeywords").textContent = t.keywordsHint;
+  $("keywords").placeholder = t.keywordsPh;
+  $("lblLink").textContent = t.link;
+  $("hintOptional").textContent = t.optional;
+  $("link").placeholder = t.linkPh;
+  $("generate").textContent = t.generate;
+  $("savedNote").textContent = t.savedNote;
+  $("clearSaved").textContent = t.clearSaved;
+  $("emptyText").textContent = t.empty;
+  $("outTitle").textContent = t.outTitle;
+  $("regen").textContent = t.regen;
+  $("lblOutTitle").textContent = t.oTitle;
+  $("lblOutDesc").textContent = t.oDesc;
+  $("lblOutHashtags").textContent = t.oHashtags;
+  $("lblOutTags").textContent = t.oTags;
+  $("copyAll").textContent = t.copyAll;
+  $("share").textContent = t.share;
+  $("download").textContent = t.download;
+  $("footNote").textContent = t.foot;
+  document.querySelectorAll(".copy").forEach(function(b){ b.textContent = t.copy; b.classList.remove("done"); });
+
+  fillSelect($("category"), CATEGORIES, lang);
+  fillSelect($("platform"), PLATFORMS, lang);
+  fillSelect($("tone"), TONES, lang);
+  fillSelect($("goal"), GOALS, lang);
+
+  var chips = $("chips"); chips.innerHTML = "";
+  CHIPS.forEach(function(chip){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = chip[lang];
+    b.addEventListener("click", function(){
+      $("topic").value = chip.topic[lang];
+      $("category").value = chip.cat;
+      doGenerate(0);
+    });
+    chips.appendChild(b);
+  });
+  renderResult();
+}
+
+/* ---------------- Actions ---------------- */
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+}
+
+function copyText(text, btn){
+  var t = UI[state.lang];
+  function done(){
+    toast(t.copied);
+    if (btn) {
+      var old = btn.textContent;
+      btn.textContent = t.copied; btn.classList.add("done");
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove("done"); }, 1800);
+    }
+  }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly","");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+    if (ok) done(); else toast(t.copyFail);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+
+function doGenerate(variant){
+  state.variant = variant;
+  state.result = generate(variant);
+  renderResult();
+  save();
+  if (window.innerWidth < 900) {
+    $("result").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+}
+
+/* ---------------- Wire up ---------------- */
+function init(){
+  var saved = restore();
+  applyLang();
+  if (saved) {
+    if (typeof saved.topic === "string") $("topic").value = saved.topic;
+    if (saved.category) $("category").value = saved.category;
+    if (saved.platform) $("platform").value = saved.platform;
+    if (saved.tone) $("tone").value = saved.tone;
+    if (saved.goal) $("goal").value = saved.goal;
+    if (typeof saved.keywords === "string") $("keywords").value = saved.keywords;
+    if (typeof saved.link === "string") $("link").value = saved.link;
+    if (typeof saved.variant === "number") state.variant = saved.variant;
+    if (saved.result && saved.result.title) {
+      state.result = saved.result;
+      renderResult();
+    }
+  }
+
+  $("langIt").addEventListener("click", function(){ setLang("it"); });
+  $("langEn").addEventListener("click", function(){ setLang("en"); });
+  function setLang(lang){
+    if (state.lang === lang) return;
+    state.lang = lang;
+    applyLang();
+    if (state.result) { state.result = generate(state.variant); renderResult(); }
+    save();
+  }
+
+  $("generate").addEventListener("click", function(){ doGenerate(0); });
+  $("regen").addEventListener("click", function(){ doGenerate(state.variant + 1); });
+  $("topic").addEventListener("keydown", function(e){ if (e.key === "Enter") doGenerate(0); });
+
+  ["topic","category","platform","tone","goal","keywords","link"].forEach(function(id){
+    $(id).addEventListener("change", save);
+    $(id).addEventListener("input", save);
+  });
+
+  document.querySelectorAll(".copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if (state.result) copyText(state.result[btn.getAttribute("data-copy")], btn);
+    });
+  });
+  $("copyAll").addEventListener("click", function(){
+    if (!state.result) return;
+    copyText(fullText(state.result), null);
+    toast(UI[state.lang].copiedAll);
+  });
+  $("share").addEventListener("click", function(){
+    if (!state.result) return;
+    var text = fullText(state.result);
+    if (navigator.share) {
+      navigator.share({ title: state.result.title, text: text }).catch(function(){});
+    } else {
+      copyText(text, null);
+    }
+  });
+  $("download").addEventListener("click", function(){
+    if (!state.result) return;
+    var blob = new Blob([fullText(state.result)], { type:"text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "caption-digital-creator-lab.txt";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  });
+  $("clearSaved").addEventListener("click", function(){
+    try { localStorage.removeItem(STORE_KEY); } catch(e){}
+    toast(UI[state.lang].cleared);
+  });
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
